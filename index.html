@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#E4E5E7">
+  <meta name="author" content="Nwaezeigwe Victor">
+  <title>Contrast Workbench</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-title">CONTRAST_WB</span>
+        <h1 class="sr-only">Contrast Workbench</h1>
+      </div>
+
+      <div id="status-pill" class="status-pill" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status-text">READY</span>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="kbd-hint">⌘↵ RUN</span>
+        <button type="button" id="btn-top-reset" class="btn-mini">RESET</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <details class="explainer">
+      <summary>
+        <span class="mono-label explainer-title">What do AA and AAA mean?</span>
+        <span class="explainer-legend">AAA 7:1+ · AA 4.5:1+ · AA-LG 3:1+</span>
+        <span class="explainer-caret" aria-hidden="true">+</span>
+      </summary>
+      <div class="explainer-body">
+        <p class="explainer-intro">WCAG sets minimum contrast ratios between text and its background. Ratios are calculated from relative luminance. Higher is better.</p>
+        <div class="explainer-grid">
+          <div class="explainer-item">
+            <span class="badge badge-aaa">AAA</span>
+            <p><strong>7.0:1 or higher.</strong> Enhanced contrast for normal text. The strictest target.</p>
+          </div>
+          <div class="explainer-item">
+            <span class="badge badge-aa">AA</span>
+            <p><strong>4.5:1 or higher.</strong> Minimum for normal body text. What most teams target.</p>
+          </div>
+          <div class="explainer-item">
+            <span class="badge badge-aalg">AA-LG</span>
+            <p><strong>3.0:1 or higher.</strong> Large text (18pt+ or 14pt bold) and UI component boundaries.</p>
+          </div>
+          <div class="explainer-item">
+            <span class="badge badge-fail">FAIL</span>
+            <p><strong>Below 3.0:1.</strong> Fails AA for both normal and large text.</p>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <aside class="panel control-deck" id="control-deck" aria-label="Control deck">
+      <div class="deck-header">
+        <label for="palette-input" class="mono-label">PALETTE INPUT</label>
+        <span id="token-count-badge" class="token-counter">0 / 12</span>
+      </div>
+
+      <textarea
+        id="palette-input"
+        class="palette-textarea"
+        spellcheck="false"
+        autocomplete="off"
+        aria-describedby="palette-helper error-box warn-box"
+      ></textarea>
+
+      <p id="palette-helper" class="helper-copy">One token per line or comma-separated. Supports #RGB and #RRGGBB. Optional label: ink #EDEDE8. Max 12 tokens.</p>
+
+      <div id="error-box" class="feedback-msg error-msg" aria-live="polite" hidden></div>
+      <div id="warn-box" class="feedback-msg warn-msg" aria-live="polite" hidden></div>
+
+      <div class="btn-grid">
+        <button type="button" id="btn-run" class="btn btn-primary">RUN AUDIT</button>
+        <button type="button" id="btn-append" class="btn">APPEND AMOLED</button>
+        <button type="button" id="btn-reset" class="btn">RESET</button>
+      </div>
+
+      <hr class="divider">
+
+      <div class="filter-group" role="group" aria-label="Pair visibility filter">
+        <button type="button" class="filter-btn is-active" data-filter="all">ALL PAIRS</button>
+        <button type="button" class="filter-btn" data-filter="fails">AA FAILS ONLY</button>
+      </div>
+
+      <div class="swatch-section">
+        <span class="mono-label">TOKENS (click to copy hex)</span>
+        <div id="swatch-list" class="swatch-list"></div>
+      </div>
+    </aside>
+
+    <section class="right-column" aria-label="Matrix and export workspace">
+      <div class="telemetry-grid">
+        <div class="telemetry-card">
+          <span class="mono-label">TOKENS</span>
+          <span id="stat-tokens" class="telemetry-value">0 / 12</span>
+        </div>
+        <div class="telemetry-card">
+          <span class="mono-label">PAIRS</span>
+          <span id="stat-pairs" class="telemetry-value">0</span>
+        </div>
+        <div class="telemetry-card">
+          <span class="mono-label">AA NORMAL</span>
+          <span id="stat-aa" class="telemetry-value">0 / 0 PASS</span>
+        </div>
+        <div class="telemetry-card">
+          <span class="mono-label">AAA NORMAL</span>
+          <span id="stat-aaa" class="telemetry-value">0 / 0 PASS</span>
+        </div>
+      </div>
+
+      <div id="weakest-bar" class="weakest-bar" aria-live="polite">
+        <span class="weakest-indicator" aria-hidden="true"></span>
+        <span id="weakest-text">ALL PAIRS PASS AA NORMAL (4.5:1)</span>
+      </div>
+
+      <div class="matrix-panel">
+        <div class="matrix-scroll">
+          <table class="matrix-table" id="matrix-table">
+            <caption class="sr-only">WCAG 2.1 contrast ratio matrix. Rows are foreground text colors and columns are background colors.</caption>
+            <thead id="matrix-head"></thead>
+            <tbody id="matrix-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="export-dock">
+        <div class="export-bar">
+          <div class="export-tabs" id="export-tabs" role="tablist" aria-label="Export format">
+            <button type="button" role="tab" id="tab-css" class="tab-btn is-active" aria-selected="true" data-tab="css">CSS VARIABLES</button>
+            <button type="button" role="tab" id="tab-tailwind" class="tab-btn" aria-selected="false" data-tab="tailwind">TAILWIND CONFIG</button>
+            <span class="tab-slider" aria-hidden="true"></span>
+          </div>
+
+          <div class="copy-actions">
+            <button type="button" id="btn-copy-css" class="btn btn-copy">
+              <span class="copy-label-stack">
+                <span class="copy-text-idle">COPY CSS</span>
+                <span class="copy-text-done" aria-hidden="true">COPIED</span>
+              </span>
+              <svg class="copy-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path class="check-stroke" d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <button type="button" id="btn-copy-tailwind" class="btn btn-copy">
+              <span class="copy-label-stack">
+                <span class="copy-text-idle">COPY TAILWIND</span>
+                <span class="copy-text-done" aria-hidden="true">COPIED</span>
+              </span>
+              <svg class="copy-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path class="check-stroke" d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <pre id="code-css" class="code-view" role="tabpanel" aria-labelledby="tab-css"></pre>
+        <pre id="code-tailwind" class="code-view" role="tabpanel" aria-labelledby="tab-tailwind" hidden></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="utility-footer">
+    <div class="footer-inner">
+      <span>Built by Nwaezeigwe Victor</span>
+      <span>WCAG 2.1 · Local only · No telemetry</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
